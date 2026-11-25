@@ -15,6 +15,7 @@ reef_skater_fast(
   additional_variable_cols = c("depth_standard"),
   point_area = 307.092,
   interpolation_threshold = 30000,
+  mst_alpha = 0.5,
   ...
 )
 }
@@ -43,7 +44,9 @@ minimum cluster size constraint based on H3 hexagon resolution. Default =
 (attached to the site_id values on output). Default = "UNIQUE_ID".}
 
 \item{additional_variable_cols}{character vector. Names of additional columns
-to contribute to the distance matrix for clustering. Default = c("depth_standard").}
+to contribute to the distance matrix for clustering and to the minimum spanning
+tree edge costs. Can be any numeric columns, not only depth.
+Default = c("depth_standard").}
 
 \item{point_area}{integer numeric. Area implicitly occupied by each point.
 Should be in the same units as \code{site_size}.
@@ -58,6 +61,12 @@ point_area = 100 m^2.
 points and interpolate clusters for remaining points. This value should be
 scaled with reef area for larger reefs. Default value is 30,000, setting a higher
 threshold may result in long computation times and high RAM usage.}
+
+\item{mst_alpha}{numeric. Weighting applied to \code{additional_variable_cols} relative
+to geographic position when building the minimum spanning tree. A single value
+is shared equally between the variables; a vector gives one independent weight
+per variable and the geographic distance gets \code{1 - sum(mst_alpha)}.
+See \code{prepare_mst()}. Default = 0.5.}
 
 \item{...}{additional arguments. Additional arguments can be used here and will
 be passed onto \code{prepare_mst_edges()} and \code{skater_igraph()} functions.

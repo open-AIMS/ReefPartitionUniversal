@@ -1,3 +1,26 @@
+# ReefPartitionUniversal (development version)
+
+## New features
+
+* `prepare_mst()` now builds the minimum spanning tree from any number of
+  `additional_variable_cols`, computing one edge cost per variable. `mst_alpha`
+  can be a single value (the total weight of the variables, shared equally) or
+  one value per variable, so each variable gets its own weight independently of
+  the others; geographic distance receives `1 - sum(mst_alpha)`. With one
+  variable the tree is identical to previous versions. A variable with no
+  variation now contributes zero cost instead of NaN.
+* `reef_skater_fast()` gains an explicit `mst_alpha` argument and passes
+  `additional_variable_cols` on to `prepare_mst()`.
+
+## Bug fixes
+
+* `reef_skater_fast()` used `additional_variable_cols` for the clustering step
+  but built the minimum spanning tree on the default `depth_standard` column,
+  because the argument never reached `prepare_mst()`. Using any variable other
+  than depth either failed (no `depth_standard` column) or still shaped the tree
+  by depth. `reef_skater()` and `constrained_hclust_mst()` already passed the
+  variables on.
+
 # ReefPartitionUniversal 1.0.2
 
 ## Bug fixes

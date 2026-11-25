@@ -14,7 +14,9 @@ reef_skater(
   id_col = "UNIQUE_ID",
   additional_variable_cols = c("depth_standard"),
   parallelisation = "Windows",
-  point_area = 307.092
+  point_area = 307.092,
+  mst_alpha = 0.5,
+  hex_resolution = 12
 )
 }
 \arguments{
@@ -49,6 +51,15 @@ set to "Windows", no parallelisation will occur. Default = "Windows".}
 \item{point_area}{numeric. Area of each point, used to calculate the desired
 number of points per site, and therefore the number of clusters per habitat.
 Value should be in the same units as \code{site_size}.}
+
+\item{mst_alpha}{numeric. Weighting applied to \code{additional_variable_cols} relative
+to geographic position when building the minimum spanning tree. A single value
+is shared equally between the variables; a vector gives one independent weight
+per variable and the geographic distance gets \code{1 - sum(mst_alpha)}. Passed
+through to \code{prepare_mst()}. Default = 0.5.}
+
+\item{hex_resolution}{integer. H3 resolution of the input point cells, passed
+through to \code{prepare_mst()}. Default = 12.}
 }
 \value{
 data.frame of points with allocated site_ids based on cluster outputs.

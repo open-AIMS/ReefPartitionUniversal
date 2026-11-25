@@ -322,7 +322,14 @@ skater_igraph <- function(
 #' @param id_col character. Column holding ID value for the target reef
 #'   (attached to the site_id values on output). Default = "UNIQUE_ID".
 #' @param additional_variable_cols character vector. Names of additional columns
-#'   to contribute to the distance matrix for clustering. Default = c("depth_standard").
+#'   to contribute to the distance matrix for clustering and to the minimum spanning
+#'   tree edge costs. Can be any numeric columns, not only depth.
+#'   Default = c("depth_standard").
+#' @param mst_alpha numeric. Weighting applied to `additional_variable_cols` relative
+#'   to geographic position when building the minimum spanning tree. A single value
+#'   is shared equally between the variables; a vector gives one independent weight
+#'   per variable and the geographic distance gets `1 - sum(mst_alpha)`.
+#'   See `prepare_mst()`. Default = 0.5.
 #' @param point_area integer numeric. Area implicitly occupied by each point.
 #'   Should be in the same units as `site_size`.
 #'   If using pixels extracted from raster data then this value is res(raster)
@@ -355,12 +362,17 @@ reef_skater_fast <- function(
   additional_variable_cols = c("depth_standard"),
   point_area = 307.092,
   interpolation_threshold = 30000,
+  mst_alpha = 0.5,
   ...
 ) {
   dots <- list(...)
   passed_arguments <- names(dots)
 
-  mst_params <- dots[passed_arguments %in% names(formals(prepare_mst))]
+  # additional_variable_cols and mst_alpha are formals here and passed on explicitly below
+  mst_params <- dots[
+    passed_arguments %in%
+      setdiff(names(formals(prepare_mst)), c("additional_variable_cols", "mst_alpha"))
+  ]
   skater_igraph_params <- dots[
     passed_arguments %in% names(formals(skater_igraph))
   ]
@@ -401,9 +413,20 @@ reef_skater_fast <- function(
     return(points)
   }
 
-  # Build minimum spanning tree
+  # Build minimum spanning tree on the same variables the clustering uses
+  # (and with the requested per-variable weights).
   message("Building minimum spanning tree...")
-  mst <- do.call(prepare_mst, append(list(points = points), mst_params))
+  mst <- do.call(
+    prepare_mst,
+    append(
+      list(
+        points = points,
+        additional_variable_cols = additional_variable_cols,
+        mst_alpha = mst_alpha
+      ),
+      mst_params
+    )
+  )
 
   # Convert MST to edge list for skater_igraph
   edges <- igraph::as_edgelist(mst)

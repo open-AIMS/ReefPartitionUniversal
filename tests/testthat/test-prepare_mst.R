@@ -118,3 +118,101 @@ test_that("prepare_mst's MST edge weights are internally consistent with an inde
     tolerance = 1e-8
   )
 })
+
+# ---- multiple variables and variable-specific mst_alpha ----------------------------------------
+
+# A second, deterministic variable that is not depth (stands in for e.g. turbidity).
+set.seed(42)
+habitat_points$turb_standard <- as.numeric(scale(
+  as.numeric(habitat_points$depth_standard) * 0.5 + stats::rnorm(nrow(habitat_points))
+))
+habitat_points_3857 <- sf::st_transform(habitat_points, crs = 3857)
+
+# Edge weights keyed by "i j" so MSTs can be compared edge by edge.
+mst_weights <- function(mst) {
+  edges <- igraph::as_edgelist(mst)
+  stats::setNames(
+    as.numeric(igraph::E(mst)$weight),
+    paste(pmin(edges[, 1], edges[, 2]), pmax(edges[, 1], edges[, 2]))
+  )
+}
+
+test_that("prepare_mst edge weights match an independent recomputation with variable-specific alphas", {
+  alphas <- c(depth_standard = 0.3, turb_standard = 0.2)
+  coords <- sf::st_centroid(sf::st_geometry(habitat_points_3857))
+  tri <- spdep::tri2nb(coords)
+  edges_tri <- ReefPartitionUniversal:::neighborsDataFrame(tri)
+  from <- as.numeric(edges_tri$id)
+  to <- as.numeric(edges_tri$id_neigh)
+
+  coords_mat <- sf::st_coordinates(coords)
+  raw_length <- sqrt(rowSums((coords_mat[from, ] - coords_mat[to, ])^2))
+  cost <- function(v) {
+    as.numeric(scale(unlist(spdep::nbcosts(
+      tri,
+      data = as.numeric(habitat_points_3857[[v]]),
+      method = "manhattan"
+    ))))
+  }
+  expected <- sqrt(
+    as.numeric(scale(raw_length))^2 * (1 - sum(alphas)) +
+      cost("depth_standard")^2 * alphas[["depth_standard"]] +
+      cost("turb_standard")^2 * alphas[["turb_standard"]]
+  )
+  names(expected) <- paste(pmin(from, to), pmax(from, to))
+
+  mst_check <- prepare_mst(
+    habitat_points_3857,
+    additional_variable_cols = c("depth_standard", "turb_standard"),
+    mst_alpha = alphas
+  )
+  actual <- mst_weights(mst_check)
+  expect_equal(unname(actual), unname(expected[names(actual)]), tolerance = 1e-8)
+})
+
+test_that("a single mst_alpha is shared equally between variables", {
+  cols <- c("depth_standard", "turb_standard")
+  a <- mst_weights(prepare_mst(habitat_points_3857, cols, mst_alpha = 0.6))
+  b <- mst_weights(prepare_mst(habitat_points_3857, cols, mst_alpha = c(0.3, 0.3)))
+  expect_equal(a, b)
+})
+
+test_that("a variable with zero alpha has no effect on the tree", {
+  with_zero <- mst_weights(prepare_mst(
+    habitat_points_3857,
+    c("depth_standard", "turb_standard"),
+    mst_alpha = c(0.5, 0)
+  ))
+  depth_only <- mst_weights(prepare_mst(habitat_points_3857, "depth_standard", mst_alpha = 0.5))
+  expect_equal(with_zero, depth_only)
+})
+
+test_that("the tree is built on whichever variable is given, not on depth", {
+  turb_only <- mst_weights(prepare_mst(habitat_points_3857, "turb_standard", mst_alpha = 0.5))
+  depth_only <- mst_weights(prepare_mst(habitat_points_3857, "depth_standard", mst_alpha = 0.5))
+  expect_false(isTRUE(all.equal(turb_only, depth_only)))
+  # works without a depth_standard column at all
+  no_depth <- habitat_points_3857[, setdiff(names(habitat_points_3857), "depth_standard")]
+  expect_equal(mst_weights(prepare_mst(no_depth, "turb_standard", mst_alpha = 0.5)), turb_only)
+})
+
+test_that("mst_alpha is validated", {
+  cols <- c("depth_standard", "turb_standard")
+  expect_error(prepare_mst(habitat_points_3857, cols, mst_alpha = c(0.7, 0.5)), "at most 1")
+  expect_error(prepare_mst(habitat_points_3857, cols, mst_alpha = c(0.2, 0.2, 0.2)), "length 1 or one value")
+  expect_error(prepare_mst(habitat_points_3857, cols, mst_alpha = -0.1), "non-negative")
+  expect_error(prepare_mst(habitat_points_3857, "not_a_column"), "not found")
+  # named alphas are matched to columns by name
+  named <- c(turb_standard = 0.1, depth_standard = 0.4)
+  expect_equal(
+    mst_weights(prepare_mst(habitat_points_3857, cols, mst_alpha = named)),
+    mst_weights(prepare_mst(habitat_points_3857, cols, mst_alpha = c(0.4, 0.1)))
+  )
+})
+
+test_that("a constant variable drops out instead of producing NaN weights", {
+  const <- habitat_points_3857
+  const$const_standard <- 0
+  mst_const <- prepare_mst(const, c("depth_standard", "const_standard"), mst_alpha = c(0.5, 0.2))
+  expect_false(anyNA(igraph::E(mst_const)$weight))
+})
