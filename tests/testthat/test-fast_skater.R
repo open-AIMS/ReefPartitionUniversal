@@ -58,3 +58,36 @@ test_that("ensure all required columns are present in output", {
 test_that("ensure geometries are points", {
   expect_true(inherits(sf::st_geometry(clustered_points), "sfc_POINT"))
 })
+
+# ---- variables other than depth ----------------------------------------------------------------
+
+set.seed(42)
+habitat_points$turb_standard <- as.numeric(scale(
+  as.numeric(habitat_points$depth_standard) * 0.5 + stats::rnorm(nrow(habitat_points))
+))
+
+test_that("reef_skater_fast builds the tree on additional_variable_cols (no depth column needed)", {
+  no_depth <- habitat_points[, setdiff(names(habitat_points), "depth_standard")]
+  expect_no_error(suppressMessages(
+    turb_clustered <- reef_skater_fast(
+      no_depth,
+      additional_variable_cols = "turb_standard",
+      site_size = 50 * (res * res),
+      point_area = res * res
+    )
+  ))
+  expect_true("site_id" %in% names(turb_clustered))
+})
+
+test_that("reef_skater_fast accepts one mst_alpha per variable", {
+  expect_no_error(suppressMessages(
+    both_clustered <- reef_skater_fast(
+      habitat_points,
+      additional_variable_cols = c("depth_standard", "turb_standard"),
+      mst_alpha = c(0.3, 0.2),
+      site_size = 50 * (res * res),
+      point_area = res * res
+    )
+  ))
+  expect_true("site_id" %in% names(both_clustered))
+})

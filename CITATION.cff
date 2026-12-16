@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this package, please cite it as below.
+type: software
+title: "ReefPartitionUniversal: Partition reef habitats into sites"
+version: 1.1.0
+authors:
+  - given-names: Vanessa
+    family-names: Haller-Bull
+    affiliation: Australian Institute of Marine Science
+  - given-names: Benjamin
+    family-names: Grier
+    affiliation: Australian Institute of Marine Science
+  - given-names: Takuya
+    family-names: Iwanaga
+    affiliation: Australian Institute of Marine Science
+license: MIT
+repository-code: https://github.com/open-AIMS/ReefPartitionUniversal
+url: https://open-aims.github.io/ReefPartitionUniversal/

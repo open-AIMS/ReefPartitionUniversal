@@ -29,8 +29,10 @@
 #'   number of points per site, and therefore the number of clusters per habitat.
 #'   Value should be in the same units as `site_size`.
 #' @param mst_alpha numeric. Weighting applied to `additional_variable_cols` relative
-#'   to geographic position when building the minimum spanning tree. Passed through
-#'   to `prepare_mst()`. Default = 0.5.
+#'   to geographic position when building the minimum spanning tree. A single value
+#'   is shared equally between the variables; a vector gives one independent weight
+#'   per variable and the geographic distance gets `1 - sum(mst_alpha)`. Passed
+#'   through to `prepare_mst()`. Default = 0.5.
 #' @param hex_resolution integer. H3 resolution of the input point cells, passed
 #'   through to `prepare_mst()`. Default = 12.
 #'

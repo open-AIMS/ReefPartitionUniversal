@@ -17,12 +17,23 @@ prepare_mst(
 \code{additional_variable_cols}}
 
 \item{additional_variable_cols}{character vector. Names of the columns to extract
-additional (non-geometric) data from for cost weighting.}
+additional (non-geometric) data from for cost weighting. Any number of numeric
+columns can be given and they do not need to be depth (or depth-derived): the
+edge cost of each variable is computed from that column alone.}
 
-\item{mst_alpha}{float numeric. Weighting applied to \code{additional_variable_cols}
-distance in edge cost weighting when combining with geographic distances.
-(1 - alpha) weight is applied to the geographic distance. Default = 0.5
-(same weight for \code{additional_variable_cols} and geographic distances).}
+\item{mst_alpha}{numeric. Weighting applied to \code{additional_variable_cols}
+distances in edge cost weighting when combining with geographic distances.
+Either a single value or one value per variable (in the order of
+\code{additional_variable_cols}; names, if given, must match the columns).
+\itemize{
+\item A single value is the total weight of all variables, shared equally
+between them (each variable gets \code{mst_alpha / length(additional_variable_cols)}).
+With one variable this is the original behaviour.
+\item A vector gives each variable its own weight, independently of the others.
+}
+The geographic distance receives the remainder, \code{1 - sum(mst_alpha)}, so the sum
+must be between 0 and 1. Default = 0.5 (same weight for the variable(s) as a
+whole and for geographic distance).}
 
 \item{hex_resolution}{integer. H3 hex resolution of pixels. Default = 12.}
 }
@@ -34,4 +45,11 @@ Take a dataframe of points \code{points} and create a minimum spanning tree
 between pixel coordinates, using edge costs that are a combination of geographic
 distances and distances between points by \code{additional_variable_cols} values.
 For additional details on minimum spanning tree creation see igraph::mst().
+}
+\details{
+Each edge of the Delaunay triangulation gets the cost
+\code{sqrt((1 - sum(alpha)) * L^2 + sum_v(alpha_v * W_v^2))}, where \code{L} is the
+z-scored edge length and \code{W_v} the z-scored absolute difference (manhattan
+distance) between the two end points in variable \code{v}. A variable with no
+variation among the points contributes zero cost.
 }
