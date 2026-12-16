@@ -11,16 +11,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/open-aims/ReefPartitionUniversal/blob/v.1.0.2/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/open-aims/ReefPartitionUniversal/blob/main/DESCRIPTION)
 
 Haller-Bull V, Grier B, Iwanaga T (2026). *ReefPartitionUniversal:
-Partition reef habitats into sites*. R package version 1.0.2,
+Partition reef habitats into sites*. R package version 1.1.0,
 <https://github.com/open-aims/ReefPartitionUniversal/>.
 
     @Manual{,
       title = {ReefPartitionUniversal: Partition reef habitats into sites},
       author = {Vanessa Haller-Bull and Benjamin Grier and Takuya Iwanaga},
       year = {2026},
-      note = {R package version 1.0.2},
+      note = {R package version 1.1.0},
       url = {https://github.com/open-aims/ReefPartitionUniversal/},
     }

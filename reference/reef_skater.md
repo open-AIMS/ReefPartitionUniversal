@@ -20,7 +20,9 @@ reef_skater(
   id_col = "UNIQUE_ID",
   additional_variable_cols = c("depth_standard"),
   parallelisation = "Windows",
-  point_area = 307.092
+  point_area = 307.092,
+  mst_alpha = 0.5,
+  hex_resolution = 12
 )
 ```
 
@@ -80,6 +82,22 @@ reef_skater(
   numeric. Area of each point, used to calculate the desired number of
   points per site, and therefore the number of clusters per habitat.
   Value should be in the same units as `site_size`.
+
+- mst_alpha:
+
+  numeric. Weighting applied to `additional_variable_cols` relative to
+  geographic position when building the minimum spanning tree. A single
+  value is shared equally between the variables; a vector gives one
+  independent weight per variable and the geographic distance gets
+  `1 - sum(mst_alpha)`. Passed through to
+  [`prepare_mst()`](https://open-aims.github.io/ReefPartitionUniversal/reference/prepare_mst.md).
+  Default = 0.5.
+
+- hex_resolution:
+
+  integer. H3 resolution of the input point cells, passed through to
+  [`prepare_mst()`](https://open-aims.github.io/ReefPartitionUniversal/reference/prepare_mst.md).
+  Default = 12.
 
 ## Value
 

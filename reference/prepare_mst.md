@@ -27,15 +27,29 @@ prepare_mst(
 - additional_variable_cols:
 
   character vector. Names of the columns to extract additional
-  (non-geometric) data from for cost weighting.
+  (non-geometric) data from for cost weighting. Any number of numeric
+  columns can be given and they do not need to be depth (or
+  depth-derived): the edge cost of each variable is computed from that
+  column alone.
 
 - mst_alpha:
 
-  float numeric. Weighting applied to `additional_variable_cols`
-  distance in edge cost weighting when combining with geographic
-  distances. (1 - alpha) weight is applied to the geographic distance.
-  Default = 0.5 (same weight for `additional_variable_cols` and
-  geographic distances).
+  numeric. Weighting applied to `additional_variable_cols` distances in
+  edge cost weighting when combining with geographic distances. Either a
+  single value or one value per variable (in the order of
+  `additional_variable_cols`; names, if given, must match the columns).
+
+  - A single value is the total weight of all variables, shared equally
+    between them (each variable gets
+    `mst_alpha / length(additional_variable_cols)`). With one variable
+    this is the original behaviour.
+
+  - A vector gives each variable its own weight, independently of the
+    others.
+
+  The geographic distance receives the remainder, `1 - sum(mst_alpha)`,
+  so the sum must be between 0 and 1. Default = 0.5 (same weight for the
+  variable(s) as a whole and for geographic distance).
 
 - hex_resolution:
 
@@ -44,3 +58,11 @@ prepare_mst(
 ## Value
 
 igraph::mst Minimum spanning tree object.
+
+## Details
+
+Each edge of the Delaunay triangulation gets the cost
+`sqrt((1 - sum(alpha)) * L^2 + sum_v(alpha_v * W_v^2))`, where `L` is
+the z-scored edge length and `W_v` the z-scored absolute difference
+(manhattan distance) between the two end points in variable `v`. A
+variable with no variation among the points contributes zero cost.

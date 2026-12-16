@@ -25,6 +25,7 @@ reef_skater_fast(
   additional_variable_cols = c("depth_standard"),
   point_area = 307.092,
   interpolation_threshold = 30000,
+  mst_alpha = 0.5,
   ...
 )
 ```
@@ -71,7 +72,9 @@ reef_skater_fast(
 - additional_variable_cols:
 
   character vector. Names of additional columns to contribute to the
-  distance matrix for clustering. Default = c("depth_standard").
+  distance matrix for clustering and to the minimum spanning tree edge
+  costs. Can be any numeric columns, not only depth. Default =
+  c("depth_standard").
 
 - point_area:
 
@@ -89,6 +92,16 @@ reef_skater_fast(
   clusters for remaining points. This value should be scaled with reef
   area for larger reefs. Default value is 30,000, setting a higher
   threshold may result in long computation times and high RAM usage.
+
+- mst_alpha:
+
+  numeric. Weighting applied to `additional_variable_cols` relative to
+  geographic position when building the minimum spanning tree. A single
+  value is shared equally between the variables; a vector gives one
+  independent weight per variable and the geographic distance gets
+  `1 - sum(mst_alpha)`. See
+  [`prepare_mst()`](https://open-aims.github.io/ReefPartitionUniversal/reference/prepare_mst.md).
+  Default = 0.5.
 
 - ...:
 
