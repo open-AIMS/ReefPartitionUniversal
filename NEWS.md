@@ -1,4 +1,14 @@
-# ReefPartitionUniversal (development version)
+# ReefPartitionUniversal 1.1.0
+
+## Changes in results
+
+* Results with a single depth variable (the default) are unchanged.
+* Results change when `prepare_mst()`, `reef_skater()`, `reef_skater_fast()` or
+  `constrained_hclust_mst()` is used with several `additional_variable_cols`.
+  Each variable is now scaled and weighted separately, where before their
+  differences were summed first and then scaled together.
+* Results of `reef_skater_fast()` also change when it is used with any variable
+  other than `depth_standard` (see "Bug fixes").
 
 ## New features
 

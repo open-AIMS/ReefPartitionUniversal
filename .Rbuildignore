@@ -6,3 +6,4 @@
 
 ^_pkgdown\.yml$
 ^vignettes/*_files$
+^CITATION\.cff$
